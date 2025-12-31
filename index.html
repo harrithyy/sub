@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For Su 🌸</title>
+<style>
+body {
+  margin:0;
+  height:100vh;
+  font-family:'Poppins', sans-serif;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background: linear-gradient(#fff0f5, #ffffff);
+  overflow:hidden;
+}
+.page { display:none; text-align:center; width:100%; height:100%; position:absolute; padding-top:50px;}
+.page.active { display:block; }
+button { padding:12px 28px; border:none; border-radius:30px; background:#ffb6c1; font-size:16px; cursor:pointer; margin-top:20px;}
+h1,h2{margin-bottom:20px;}
+.lily-floating{position:absolute; font-size:22px; animation:float 6s infinite ease-in-out;}
+@keyframes float {0%{transform:translateY(0);}50%{transform:translateY(-20px);}100%{transform:translateY(0);}}
+
+.box-container{display:flex; justify-content:center; gap:20px; margin-top:20px;}
+.box{width:80px; height:80px; background:#ffb6c1; border-radius:10px; display:flex; justify-content:center; align-items:center; font-size:40px; cursor:pointer; transition: transform 0.3s;}
+.box:hover{transform:scale(1.2) rotate(10deg);}
+.confetti{position:absolute; width:10px; height:10px; background:#ff69b4; opacity:0.8; animation:fall 2s linear forwards;}
+@keyframes fall{to{transform:translateY(600px) rotate(360deg); opacity:0;}}
+
+/* GALLERY */
+#gallery{position:relative; width:300px; height:300px; margin:20px auto;}
+#slide{width:100%; height:100%; border-radius:15px; object-fit:cover; transition: opacity 0.5s;}
+</style>
+</head>
+<body>
+
+<!-- MUSIC -->
+<audio id="bgm" loop>
+  <source src="song.mp3" type="audio/mpeg">
+</audio>
+
+<!-- MULTIPLE FLOATING FLOWERS -->
+<script>
+for(let i=0;i<30;i++){ // tambah banyak bunga
+  const f=document.createElement('div');
+  f.className='lily-floating';
+  f.textContent='🌸';
+  f.style.top=Math.random()*100+'%';
+  f.style.left=Math.random()*100+'%';
+  f.style.fontSize=15+Math.random()*25+'px';
+  f.style.animationDuration=3+Math.random()*5+'s';
+  document.body.appendChild(f);
+}
+</script>
+
+<!-- PAGE 1 START -->
+<div class="page active" id="p1">
+  <h1>Hi Su 🤍</h1>
+  <p>Saya ada sesuatu untuk kamu</p>
+  <button onclick="startCountdown()">Klik sini</button>
+</div>
+
+<!-- COUNTDOWN -->
+<div class="page" id="pCount">
+  <h2>Sedia ya… 🎈</h2>
+  <h1 id="count" style="font-size:60px;">5</h1>
+</div>
+
+<!-- BIRTHDAY PAGE -->
+<div class="page" id="p2">
+  <h2>Happy Birthday 🎂</h2>
+  <img src="su.jpeg" alt="Su" style="width:260px; border-radius:20px; box-shadow:0 10px 30px rgba(0,0,0,0.15);">
+  <p>Hari ni hari orang paling istimewa</p>
+  <button onclick="startBoxes()">Next</button>
+</div>
+
+<!-- MYSTERY BOXES PAGE -->
+<div class="page" id="pBoxes">
+  <h2>Pilih kotak hadiah 🎁</h2>
+  <p>Klik satu kotak untuk lihat surprise 🌸</p>
+  <div class="box-container" id="boxes"></div>
+</div>
+
+<!-- FINAL UCAPAN PAGE -->
+<div class="page" id="pFinal">
+  <h2>Untuk Su 🌸</h2>
+  <p>
+    Terima kasih sebab hadir dalam hidup saya.<br>
+    Kamu buat hari saya lebih tenang dan bermakna.<br>
+    Semoga kamu sentiasa bahagia, sihat<br>
+    dan dikelilingi perkara yang baik 🤍<br>
+    Saya sentiasa akan sokong kamu walau apa jua keadaan.<br>
+    SANNAH HELWAH HUSNAAAA 🤍.
+  </p>
+  <button onclick="go('pGallery')">Lihat Memori Kita 📸</button>
+</div>
+
+<!-- GALLERY PAGE -->
+<div class="page" id="pGallery">
+  <h2>Kenangan Kita 🌸📸</h2>
+  <div id="gallery">
+    <img id="slide" src="pic1.jpg">
+  </div>
+  <button onclick="prevSlide()">⏮️ Sebelumnya</button>
+  <button onclick="nextSlide()">➡️ Seterusnya</button>
+</div>
+
+<script>
+function go(n){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(n).classList.add('active');
+}
+
+// Countdown
+function startCountdown(){
+  document.getElementById('bgm').play();
+  go('pCount');
+  let num=5;
+  const el=document.getElementById('count');
+  const timer=setInterval(()=>{
+    num--;
+    el.textContent=num;
+    if(num===0){clearInterval(timer); go('p2');}
+  },1000);
+}
+
+// MYSTERY BOXES
+let messages = ["Happy birthday suhadaaa ","Waaa dah umur 18, congrats :)","Semoga suhada menjadi seorang yang sentiasa ceria","Selamat hari lahir princes suhada yang paling manis"];
+let openedBoxes = 0;
+
+function startBoxes(){
+  go('pBoxes');
+  openedBoxes=0;
+  const boxContainer = document.getElementById('boxes');
+  boxContainer.innerHTML="";
+  for(let i=0;i<messages.length;i++){
+    const box = document.createElement('div');
+    box.className='box';
+    box.textContent='🎁';
+    box.dataset.msg=messages[i];
+    box.onclick=function(){
+      openBox(this);
+    };
+    boxContainer.appendChild(box);
+  }
+}
+
+function openBox(box){
+  if(!box.dataset.opened){
+    box.dataset.opened=true;
+    alert(box.dataset.msg);
+    createConfetti(box.offsetLeft, box.offsetTop);
+    openedBoxes++;
+    box.style.transform='scale(1.5) rotate(20deg)';
+    box.style.opacity='0.6';
+    if(openedBoxes===messages.length){
+      setTimeout(()=>{go('pFinal');},500);
+    }
+  }
+}
+
+// CONFETTI
+function createConfetti(x,y){
+  for(let i=0;i<10;i++){
+    const c=document.createElement('div');
+    c.className='confetti';
+    c.style.left=x+Math.random()*30+'px';
+    c.style.top=y+'px';
+    document.body.appendChild(c);
+    setTimeout(()=>{c.remove();},2000);
+  }
+}
+
+// GALLERY SLIDESHOW
+let slides = ["pic1.jpeg","pic2.jpeg","pic3.jpeg","pic4.jpeg","pic5.jpeg"]; // ganti dengan gambar korang
+let currentSlide = 0;
+function showSlide(index){
+  currentSlide = index;
+  const slideEl = document.getElementById('slide');
+  slideEl.style.opacity = 0;
+  setTimeout(()=>{slideEl.src=slides[currentSlide]; slideEl.style.opacity=1;},300);
+}
+function nextSlide(){currentSlide = (currentSlide+1)%slides.length; showSlide(currentSlide);}
+function prevSlide(){currentSlide = (currentSlide-1+slides.length)%slides.length; showSlide(currentSlide);}
+</script>
+
+</body>
+</html>
